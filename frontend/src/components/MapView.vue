@@ -693,9 +693,9 @@ export default {
         // 通过 plugin 参数按需加载插件，避免主脚本自动请求 modules?v=1.4.28 导致版本不一致的 "Qj is not a constructor" 错误
         try {
           console.log('[MapView] 开始加载高德地图JS')
-          const amapKey = (import.meta?.env?.VITE_AMAP_KEY) || (process?.env?.VITE_AMAP_KEY) || ''
+          const amapKey = process.env.VUE_APP_AMAP_KEY || ''
           if (!amapKey || !amapKey.trim()) {
-            throw new Error('未配置高德地图 Key，请在 .env 或 .env.local 中设置 VITE_AMAP_KEY')
+            throw new Error('未配置高德地图 Key，请在 .env 或 .env.local 中设置 VUE_APP_AMAP_KEY')
           }
           const plugins = 'AMap.ToolBar,AMap.HeatMap'
           const url = `https://webapi.amap.com/maps?v=1.4.15&key=${encodeURIComponent(amapKey.trim())}&plugin=${encodeURIComponent(plugins)}`

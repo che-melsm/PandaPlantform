@@ -12,6 +12,25 @@
 
 分析任务需要预先准备模型权重与输入数据；仓库只包含应用代码与配置模板。
 
+## 架构概览
+
+```mermaid
+flowchart LR
+    browser["浏览器：Vue 3 SPA"] -->|"HTTP /api/*"| api["Django + Django REST Framework"]
+    browser -.->|"在地图页加载 JS"| amap["高德地图 JS API"]
+    subgraph backend["backend/ 应用模块"]
+        api --> auth["users · system_settings · log_management"]
+        api --> media["media_files · tasks"]
+        api --> data["map_data · models_api · statistics_api"]
+        auth --> db[("SQLite（默认）")]
+        media --> db
+        data --> db
+        media --> files["本地媒体目录（不提交）"]
+    end
+```
+
+前端开发服务器通过 `vue.config.js` 将 `/api` 代理到本地后端。上图只表示主要调用与存储关系；Celery / Redis 配置目前为注释状态，不在默认启动链路中。
+
 ## 技术栈
 
 | 层 | 技术 |
@@ -19,7 +38,7 @@
 | 后端 | Python、Django 4.2、Django REST Framework、SQLite（默认）、`python-dotenv`、Pillow、OpenCV、PyTorch / Ultralytics（分析功能） |
 | 前端 | Vue 3、Vue CLI、Vue Router、Pinia、Element Plus、ECharts、Leaflet、高德地图 JS API |
 | 部署辅助 | Dockerfile、nginx.conf、docker-compose |
-| 测试 | `backend/tests/`：针对本地服务的 API 检查脚本 |
+| 测试 | `backend/tests/`：针对本地服务的手工 HTTP 探测脚本，不是自动化测试套件 |
 
 Celery / Redis 出现在 `backend/requirements.txt` 中，`settings.py` 中对应配置目前为注释状态，可按需启用。
 
@@ -36,7 +55,7 @@ Celery / Redis 出现在 `backend/requirements.txt` 中，`settings.py` 中对�
 │   ├── statistics_api/         # 统计接口
 │   ├── system_settings/        # 系统设置
 │   ├── log_management/         # 日志管理
-│   ├── tests/                  # API 检查脚本
+│   ├── tests/                  # 手工 API 探测脚本
 │   ├── settings.py             # Django 配置（敏感项从环境变量读取）
 │   ├── requirements.txt
 │   ├── .env.example
@@ -46,7 +65,7 @@ Celery / Redis 出现在 `backend/requirements.txt` 中，`settings.py` 中对�
 │   │   ├── api/                # 请求封装
 │   │   ├── components/         # 业务组件
 │   │   ├── router/             # 路由
-│   │   ├── store/ stores/      # 状态管理
+│   │   ├── store/              # 状态管理
 │   │   └── utils/
 │   ├── public/
 │   ├── package.json
@@ -77,9 +96,9 @@ python manage.py runserver
 
 ```powershell
 cd frontend
-npm install
+npm ci
 copy .env.example .env.local
-# 地图页面需要设置 VITE_AMAP_KEY
+# 地图页面需要在 .env.local 中设置 VUE_APP_AMAP_KEY
 npm run serve
 ```
 
@@ -92,8 +111,11 @@ npm run serve
 - `DJANGO_SECRET_KEY`：Django 密钥，必填
 - `DJANGO_DEBUG`：开发环境可设为 `true`，生产环境设为 `false`
 - `DJANGO_ALLOWED_HOSTS`、`DJANGO_CORS_ALLOWED_ORIGINS`、`DJANGO_CSRF_TRUSTED_ORIGINS`
-- `VUE_APP_API_BASE_URL` / `VUE_APP_BASE_API` / `VITE_API_BASE_URL`：后端 API 地址
-- `VITE_AMAP_KEY`：高德地图 Key
+- `VUE_APP_BASE_API` / `VUE_APP_API_BASE_URL`：后端 API 地址
+- `VUE_APP_AMAP_KEY`：高德地图 Key，仅地图页面需要
+- `VUE_APP_DEFAULT_MAP_LAT` / `VUE_APP_DEFAULT_MAP_LNG`：可选的地图初始中心点
+
+前端使用 Vue CLI（不是 Vite），只会把 `VUE_APP_*` 变量注入客户端；`VITE_*` 变量不会被读取。修改 `.env.local` 后请重启 `npm run serve` 或重新执行构建。请只在自己的本地文件中填写真实 Key，不要提交 `.env.local`。
 
 ## 数据与配置
 
@@ -108,9 +130,10 @@ npm run serve
 
 ## 当前状态
 
-- 本地开发快照；已验证 Python 配置语法与后端/前端目录结构。
-- 前端构建尚未验证通过：当前本地 `node_modules` 缺少 `vue-template-compiler`，需重新安装完整依赖后运行 `npm run build`。
-- `backend/tests/` 中的脚本通过 HTTP 访问本地服务，需先启动后端并准备测试账号。
+- 本地开发快照；包含应用代码、依赖清单和配置模板，不包含真实监测数据、模型权重或密钥。
+- 前端：在全新检出中使用 Node.js v22.19.0 / npm 10.9.3，依据已提交的 `package-lock.json` 执行 `npm ci` 安装成功，`npm run build` 构建成功。使用仅限本地构建测试的占位 `VUE_APP_AMAP_KEY` 验证了变量注入；未使用真实 Key，也未验证高德地图在线服务。构建仅有 webpack 的资源体积警告（vendor CSS 和 `chunk-vendors` JS）；生成的 `dist/` 不提交。
+- 后端：`requirements.txt` 补齐了 Django 应用直接使用的依赖（`django-filter==24.3`、`exifread`、`pandas`、`matplotlib`，以及探测脚本使用的 `requests`）。在克隆内的 Python 3.11.7 虚拟环境（`--system-site-packages`，复用基础环境中的科学计算包）中安装成功，新增依赖可直接导入；但 `python manage.py check` 在导入基础环境的 `torch` 时失败（`OSError [WinError 1114]`，`c10.dll` 初始化失败），基础 Python 直接导入 `torch` 也复现同一错误。因此未确认完整 Django 系统检查、迁移或启动通过。
+- `backend/tests/test_*.py` 是需要手动运行并连接本地服务的 HTTP 探测脚本，不是 `unittest` / `pytest` 测试套件：没有断言，异常通常只打印，部分脚本会创建或修改本地数据，且需要先准备测试账号。请先审阅并在本地开发实例上按需单独运行。`python tests/run_tests.py` 不再导入或执行这些脚本，会明确提示“未运行探测”，并以退出码 2 结束，不再报告虚假的“全部通过”。
 - 暂无 CI 配置，未做生产环境部署验证。
 
 ## 相关项目
