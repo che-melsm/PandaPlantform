@@ -122,6 +122,10 @@ npm run serve
 - 仓库不包含可复现实验的原始数据与权重，因此不承诺任何可复现指标；测试脚本属于开发期接口检查，尚未整理为 CI 测试集。
 - 模型输出、统计结果与页面展示仅用于工程演示，不应直接作为生态保护管理或科学结论的依据。
 
+## 相关研究项目
+
+- [panda-individual-clustering](https://github.com/che-melsm/panda-individual-clustering) — 从本系统中抽离的无标注大熊猫个体候选聚类研究工程：DINOv2 特征、连拍弱监督对比学习与两阶段 HDBSCAN（数据来源说明见该仓库 README）。
+
 ## 许可
 
 当前**未附开放源代码许可证**，默认保留所有权利。代码公开可见仅供查看与评估；如需复用、再分发或合作，请通过 GitHub Issues 联系维护者。
