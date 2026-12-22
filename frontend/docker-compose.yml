@@ -1,0 +1,17 @@
+version: "3"
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    restart: always
+    # 如果有后端服务，可以添加到这个网络中
+    # networks:
+    #   - app-network
+# 如果有多个服务需要互相连接，可以定义网络
+# networks:
+#   app-network:
+#     driver: bridge

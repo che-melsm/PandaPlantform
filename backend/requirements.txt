@@ -1,0 +1,14 @@
+Django>=4.2.0
+djangorestframework>=3.14.0
+django-cors-headers>=4.0.0
+Pillow>=9.0.0
+numpy>=1.21.0
+torch>=2.0.0
+torchvision>=0.15.0
+opencv-python>=4.5.0
+python-dotenv==1.0.1
+celery==5.3.6
+redis==5.0.1
+django-celery-results==2.5.1
+django-celery-beat==2.5.0
+ultralytics>=8.0.0 

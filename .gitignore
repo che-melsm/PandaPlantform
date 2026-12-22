@@ -1,0 +1,87 @@
+# ---------------------------------------------------------------------------
+# PandaPlatform · local-only / generated files
+# Never commit virtual environments, secrets, raw monitoring media, logs,
+# local databases, model weights, or exported spreadsheets.
+# ---------------------------------------------------------------------------
+
+# Python / virtual environments
+.venv/
+venv/
+env/
+panda_env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / frontend build output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+local_settings.py
+*.pem
+*.key
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local databases and logs
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.log
+logs/
+
+# Raw monitoring data, derived outputs and sample geolocation metadata
+# (may contain animal, camera, or study-area location information)
+/backend/media/
+/metadata.json
+/backend/demo_analysis/
+/backend/test_analysis/
+
+# Model weights: use a release or Git LFS after a license check
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+model_files/
+
+# Archives / large exports
+*.zip
+*.7z
+*.rar
+*.tar.gz
+
+# Stray empty lockfile at the repository root (frontend has its own lockfile)
+/package-lock.json
+
+# Local-only legacy duplicate and development/security helpers excluded from
+# the public release (they remain on disk for the local working copy only).
+/PandaPlatform/
+/backend/fix_user_ownership.py
+/backend/media_files/management/commands/fix_permissions.py
+/frontend/src/debug-login.js
+/frontend/src/views/Debug.vue
