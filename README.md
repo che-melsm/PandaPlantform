@@ -1,5 +1,7 @@
 # PandaPlatform
 
+[![CI](https://github.com/che-melsm/PandaPlantform/actions/workflows/ci.yml/badge.svg)](https://github.com/che-melsm/PandaPlantform/actions/workflows/ci.yml)
+
 基于 **Django + Vue 3** 的野生动物监测数据管理与分析平台，提供媒体数据管理、分析任务、地图可视化、统计查询和系统管理等功能。
 
 ## 功能模块
@@ -134,7 +136,7 @@ npm run serve
 - 前端：在全新检出中使用 Node.js v22.19.0 / npm 10.9.3，依据已提交的 `package-lock.json` 执行 `npm ci` 安装成功，`npm run build` 构建成功。使用仅限本地构建测试的占位 `VUE_APP_AMAP_KEY` 验证了变量注入；未使用真实 Key，也未验证高德地图在线服务。构建仅有 webpack 的资源体积警告（vendor CSS 和 `chunk-vendors` JS）；生成的 `dist/` 不提交。
 - 后端：`requirements.txt` 补齐了 Django 应用直接使用的依赖（`django-filter==24.3`、`exifread`、`pandas`、`matplotlib`，以及探测脚本使用的 `requests`）。在克隆内的 Python 3.11.7 虚拟环境（`--system-site-packages`）中安装成功；该 venv 继承的本机 Anaconda `torch` 有 `c10.dll` 初始化故障（`WinError 1114`，基础 Python 也复现），这不是依赖清单缺项。改用依赖已就绪的验证环境（Python 3.11.5、torch 2.12.0+cpu、Django 4.2.30、Django REST Framework 3.17.2、django-filter 24.3、OpenCV 4.11.0.86、EXIFRead 3.5.1）验证：`python manage.py check` 通过（`System check identified no issues (0 silenced)`）；在迁移前的空 SQLite 上执行 `python manage.py migrate --noinput` 全部迁移成功（生成本地忽略的 `backend/db.sqlite3`）；`python manage.py runserver 127.0.0.1:8765 --noreload` 启动后，`GET /api/` 返回 403 JSON `{"detail":"身份认证信息未提供。"}`，确认开发服务器、路由与认证层可响应。这是一套复用现有安装的验证组合，未做全新单 venv 从零安装，未跑真实模型推理、认证后的业务接口或部署验证；测试用本地数据库与运行日志不提交。
 - `backend/tests/test_*.py` 是需要手动运行并连接本地服务的 HTTP 探测脚本，不是 `unittest` / `pytest` 测试套件：没有断言，异常通常只打印，部分脚本会创建或修改本地数据，且需要先准备测试账号。请先审阅并在本地开发实例上按需单独运行。`python tests/run_tests.py` 不再导入或执行这些脚本，会明确提示“未运行探测”，并以退出码 2 结束，不再报告虚假的“全部通过”。
-- 暂无 CI 配置，未做生产环境部署验证。
+- GitHub Actions（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）包含后端与前端两个 job：后端在 Python 3.11 全新环境（CPU 版 PyTorch）按 `requirements.txt` 安装后运行 `python manage.py check`，并对临时 SQLite 执行 `python manage.py migrate --noinput`；前端在 Node.js 22 上执行 `npm ci` 与 `npm run build`（使用占位 `VUE_APP_AMAP_KEY`）。CI 不运行 `backend/tests/` 的手工探测脚本，不做真实模型推理、地图在线服务或生产环境部署验证。
 
 ## 相关项目
 
